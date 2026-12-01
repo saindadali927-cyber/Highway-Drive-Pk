@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.json">
+<title>Pakistan Highway Drive</title><link rel="stylesheet" href="style.css">
+</head><body><div id="app">
+<header><div class="logo">PAKISTAN <span>HIGHWAY DRIVE</span></div><div id="bestHeader">BEST: 0</div></header>
+<div id="stage"><canvas id="game"></canvas>
+<div id="hud" class="hidden"><div class="stat">🏁 <span id="score">0</span></div><div class="stat">🪙 <span id="coins">0</span></div></div>
+<button id="pause" class="hidden small">Ⅱ</button>
+<div id="controls" class="hidden"><div class="ctrlgroup"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="ctrlgroup"><button class="control" id="brake">▼</button><button class="control" id="gas">▲</button></div></div>
+<div id="menu" class="overlay"><div class="panel"><h1>🏁 Highway Drive</h1><p>Choose your ride and survive the highway traffic!</p><div class="vehicles">
+<div class="vehicle selected" data-v="bike"><div class="emoji">🏍️</div><b>Bike</b></div><div class="vehicle" data-v="car"><div class="emoji">🚗</div><b>Car</b></div><div class="vehicle" data-v="bus"><div class="emoji">🚌</div><b>Bus</b></div></div>
+<button class="primary" id="start">START DRIVE</button><p>◀ ▶ steer · ▲ accelerate · ▼ brake</p></div></div>
+<div id="gameover" class="overlay hidden"><div class="panel"><h1>💥 Crash!</h1><p>Your score: <b id="finalScore">0</b><br>Coins: <b id="finalCoins">0</b></p><button class="primary" id="restart">DRIVE AGAIN</button><button class="small full" id="home">MAIN MENU</button></div></div>
+<div id="pauseScreen" class="overlay hidden"><div class="panel"><h1>Paused</h1><button class="primary" id="resume">RESUME</button><button class="small full" id="quit">MAIN MENU</button></div></div>
+</div></div><script src="script.js"></script></body></html>

@@ -1,4 +1,15 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.164.1/build/three.module.js');
+  } catch (secondError) {
+    const loading = document.querySelector('#loading');
+    loading.innerHTML = '<b>3D ENGINE LOAD FAILED</b><small>Internet/CDN connection issue. Open with internet and refresh.</small><small style="max-width:85%;text-align:center;color:#ffbf55">' + String(secondError).slice(0,180) + '</small>';
+    throw secondError;
+  }
+}
 const canvas=document.querySelector('#world'),stage=document.querySelector('#game'),$=s=>document.querySelector(s);let scene,camera,renderer,clock,player,vehicleType='car',lane=0,score=0,coins=0,speed=0,run=false,paused=false,objects=[],roadLines=[],trees=[],traffic=[],coinMeshes=[],last=0,spawn=0,coinSpawn=0,playerX=0,steer=0,baseSpeed=22;
 const lanes=[-3.3,0,3.3],bestKey='hdpk_3d_best';const best=()=>+(localStorage.getItem(bestKey)||0);
 function mat(color,roughness=.7){return new THREE.MeshStandardMaterial({color,roughness})}
@@ -22,5 +33,14 @@ function end(){run=false;$('#finalDistance').textContent=score;$('#finalCoins').
 function animate(t){requestAnimationFrame(animate);if(!run||paused)return;let dt=Math.min(clock.getDelta(),.05);speed=Math.min(baseSpeed+score*.015,38);let dz=speed*dt;score+=Math.floor(dz*.25);roadScroll(dz);playerX=THREE.MathUtils.lerp(playerX,lanes[lane],.13);player.position.x=playerX;player.rotation.y=THREE.MathUtils.lerp(player.rotation.y,-(lane-playerX/3)*.12,.12);camera.position.x=THREE.MathUtils.lerp(camera.position.x,playerX*.4,.04);camera.lookAt(playerX*.4,1,-22);
 traffic.forEach(t=>{t.mesh.position.z+=dz*.65;if(Math.abs(t.mesh.position.x-player.position.x)<1.6&&Math.abs(t.mesh.position.z-player.position.z)<3.2)end()});traffic=traffic.filter(t=>{if(t.mesh.position.z>18){scene.remove(t.mesh);return false}return true});coinMeshes.forEach(c=>{c.position.z+=dz;if(c.position.z>player.position.z-1&&c.position.z<player.position.z+1.5&&Math.abs(c.position.x-player.position.x)<1.3){coins++;scene.remove(c);c.userData.got=true}});coinMeshes=coinMeshes.filter(c=>!c.userData.got&&c.position.z<18);spawn+=dt;coinSpawn+=dt;if(spawn>1.35){spawn=0;spawnTraffic()}if(coinSpawn>1.8){coinSpawn=0;spawnCoin()}$('#distance').textContent=score;$('#coins').textContent=coins;$('#speed').textContent=Math.round(speed*5.3);renderer.render(scene,camera)}
 function roadScroll(dz){roadLines.forEach(o=>{o.position.z+=dz;if(o.position.z>10)o.position.z-=260});trees.forEach(t=>{t.position.z+=dz*.7;if(t.position.z>10)t.position.z-=230})}
-setup();$('#best').textContent=best();$('#loading').classList.add('hide');renderer.render(scene,camera);
+try {
+  setup();
+  $('#best').textContent=best();
+  $('#loading').classList.add('hide');
+  renderer.render(scene,camera);
+} catch (error) {
+  console.error('Highway Drive PK startup error:', error);
+  const loading = $('#loading');
+  loading.innerHTML = '<b>GAME START ERROR</b><small>Please refresh the page.</small><small style="max-width:85%;text-align:center;color:#ffbf55">' + String(error.message || error).slice(0,180) + '</small>';
+}
 document.querySelectorAll('.vehicle').forEach(b=>b.onclick=()=>{document.querySelectorAll('.vehicle').forEach(x=>x.classList.remove('chosen'));b.classList.add('chosen');vehicleType=b.dataset.vehicle});$('#start').onclick=reset;$('#retry').onclick=reset;$('#home').onclick=()=>{$('#over').classList.add('hide');$('#menu').classList.remove('hide')};$('#pause').onclick=()=>{paused=true;$('#pauseScreen').classList.remove('hide')};$('#resume').onclick=()=>{paused=false;clock.start();$('#pauseScreen').classList.add('hide')};$('#quit').onclick=()=>{run=false;$('#pauseScreen').classList.add('hide');$('#hud').classList.add('hide');$('#controls').classList.add('hide');$('#menu').classList.remove('hide')};$('#left').onpointerdown=e=>{e.preventDefault();move(-1)};$('#right').onpointerdown=e=>{e.preventDefault();move(1)};$('#gas').onpointerdown=e=>{e.preventDefault();if(run&&!paused)baseSpeed=30};$('#gas').onpointerup=()=>baseSpeed=22;$('#brake').onpointerdown=e=>{e.preventDefault();if(run&&!paused)baseSpeed=12};$('#brake').onpointerup=()=>baseSpeed=22;window.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key==='Escape'&&run){paused=!paused;$('#pauseScreen').classList.toggle('hide',!paused);if(!paused)clock.start()}};window.onresize=()=>{camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)};
